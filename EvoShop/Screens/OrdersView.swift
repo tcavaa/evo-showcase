@@ -17,9 +17,9 @@ extension View {
     /// White rounded card on the grey order pages.
     func orderCard() -> some View {
         self.frame(maxWidth: .infinity, alignment: .leading)
-            .background(.white, in: .rect(cornerRadius: 20))
+            // The shadow belongs to the card shape only, so photos and text inside don't cast their own.
+            .background { RoundedRectangle(cornerRadius: 20).fill(.white).shadow(color: .black.opacity(0.05), radius: 6, y: 2) }
             .overlay(RoundedRectangle(cornerRadius: 20).stroke(Color.black.opacity(0.07)))
-            .shadow(color: .black.opacity(0.05), radius: 6, y: 2)
     }
 }
 
@@ -175,7 +175,7 @@ struct OrderDetailView: View {
                 HStack {
                     VStack(alignment: .leading, spacing: 3) {
                         Text(order.headline).font(.bold(21))
-                        Text(order.delivered.map { "\($0.short) at \($0.time)" } ?? (order.status == .cancelled ? "Your card was not charged" : "Estimated \(order.estimate.short)"))
+                        Text(order.delivered.map { "\($0.short) at \($0.time)" } ?? (order.status == .cancelled ? "Your card was not charged" : order.arrival))
                             .font(.body(14)).foregroundStyle(Color.subtle)
                     }
                     Spacer()
@@ -303,7 +303,7 @@ struct TrackOrderView: View {
                     VStack(alignment: .leading, spacing: 10) {
                         StatusBadge(status: result.status)
                         Text(result.id).font(.headline(26)).accessibilityIdentifier("track-result")
-                        Text(result.delivered.map { "Delivered \($0.medium)" } ?? "Estimated arrival \(result.estimate.medium)").font(.body(15))
+                        Text(result.delivered.map { "Delivered \($0.medium)" } ?? result.arrival).font(.body(15))
                         if let tracking = result.tracking { Text("\(result.carrier) · \(tracking)").font(.body(14)).foregroundStyle(Color.subtle) }
                     }
                     .card()

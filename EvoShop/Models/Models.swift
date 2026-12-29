@@ -11,6 +11,8 @@ struct Product: Codable, Identifiable, Hashable {
     let sizes: [Size]
     let rating: Double
     let reviewCount: Int
+    /// Past-season gear: opens from an order, but isn't listed in the shop.
+    var archived: Bool?
 
     var image: String { colors.first?.images.first ?? "" }
     var isOnSale: Bool { compareAt != nil }
@@ -93,6 +95,8 @@ struct Order: Identifiable, Hashable {
         default: status.rawValue
         }
     }
+    /// When it should arrive. An order whose estimate has passed only says it was received.
+    var arrival: String { estimate > .now ? "Estimated \(estimate.short)" : "We've got your order" }
     var subtotal: Double { lines.reduce(0) { $0 + $1.total }.cents }
     var total: Double { (subtotal - discount + shipping + tax).cents }
     var itemCount: Int { lines.reduce(0) { $0 + $1.quantity } }
@@ -108,7 +112,7 @@ struct Order: Identifiable, Hashable {
         }
         events.append(Event(title: "Shipped", detail: tracking == nil ? "Being packed in Seattle" : "Left our Seattle warehouse",
                             date: tracking == nil ? nil : shippedDate, done: tracking != nil))
-        events.append(Event(title: "Delivered", detail: delivered == nil ? "Estimated \(estimate.medium)" : "Left at the front door",
+        events.append(Event(title: "Delivered", detail: delivered != nil ? "Left at the front door" : estimate > .now ? "Estimated \(estimate.medium)" : "Not yet delivered",
                             date: delivered, done: delivered != nil))
         if status == .returnStarted { events.append(Event(title: "Return started", detail: "Your prepaid label is on its way by email", date: nil, done: true)) }
         if status == .refunded { events.append(Event(title: "Refunded", detail: "\(total.money) back to \(payment)", date: delivered.map { $0.addingTimeInterval(9 * 86400) }, done: true)) }

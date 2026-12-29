@@ -8,12 +8,13 @@ Open `EvoShop.xcodeproj` in Xcode, choose an iPhone simulator and press Run. The
 
 ## Sign in
 
-Tap the person icon and enter any email with the password `12345678`. Any other password shows the error message. The app shows the email you used and stays signed in until you sign out.
+Tap the person icon and enter any email with the password `12345678`. Any other password shows the error message. The app shows the email you used and stays signed in until you sign out. Everyone who signs in sees the same six orders, taken from the design.
 
 ## What is real and what is sample data
 
 - Product names, prices and photos come from evo.com and may be out of date.
-- People, orders, tracking numbers, ratings, reviews, trip details and rental rates are invented. Invoices are marked as samples.
+- Order numbers, dates, totals and products match the design. The sizes, price split and other order details are samples.
+- People, tracking numbers, ratings, reviews, trip details and rental rates are invented. Invoices are marked as samples.
 - Only the sign-in is saved, on the phone itself. The cart, new orders and wishlist changes reset when the app closes.
 - The fonts are the closest ones built into iOS, not evo's own.
 

@@ -45,7 +45,7 @@ enum ProductList: Hashable {
 }
 
 enum Catalog {
-    static let products: [Product] = {
+    private static let all: [Product] = {
         guard let url = Bundle.main.url(forResource: "catalog", withExtension: "json"),
               let data = try? Data(contentsOf: url),
               let decoded = try? JSONDecoder().decode([Product].self, from: data) else {
@@ -54,7 +54,8 @@ enum Catalog {
         }
         return decoded
     }()
-    private static let byID = Dictionary(products.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+    static let products = all.filter { $0.archived != true }
+    private static let byID = Dictionary(all.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
 
     static func product(_ id: String) -> Product? { byID[id] }
     static func products(in category: String) -> [Product] { products.filter { $0.category == category } }
@@ -62,7 +63,8 @@ enum Catalog {
     static func department(_ id: String) -> Department { departments.first { $0.id == id } ?? departments[0] }
 
     static func related(to product: Product) -> [Product] {
-        let same = products(in: product.category).filter { $0.id != product.id }
+        // Beanies aren't a shop category, so they borrow from the closest one.
+        let same = products(in: product.category == "beanies" ? "oyuki" : product.category).filter { $0.id != product.id }
         return Array(same.sorted { abs($0.price - product.price) < abs($1.price - product.price) }.prefix(8))
     }
 
@@ -147,6 +149,8 @@ enum Catalog {
                              ["Maple deck", "Smooth-rolling bearings", "Pre-gripped and assembled", "Made for street and park"])
         case "luggage": ("\(name) is made for early flights, long shuttles and trailhead mornings. Tough where it gets dragged, organized where it counts.",
                          ["Hard-wearing fabric", "Smart internal organization", "Comfortable carry options", "Lockable main zippers"])
+        case "beanies": ("\(name) is soft, warm and low-key enough to live on your head from first chair to last call.",
+                         ["Warm, stretchy knit", "Fold-up ribbed cuff", "One size fits most", "Backed by our 366-day returns"])
         case "gloves": ("\(name) is the kind of small upgrade you notice every single lap. Comfortable, tough and ready for a full season.",
                                      ["Built for daily use", "Secure, comfortable grip", "Easy to use with cold hands", "Backed by our 366-day returns"])
         default: ("Designed by the people who ride with it. \(name) comes from evo's own family of brands and gets tested by our crew all season long.",

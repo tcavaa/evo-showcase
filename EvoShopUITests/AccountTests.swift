@@ -24,34 +24,53 @@ final class AccountTests: EvoTestCase {
         tap(button("Account")); see(button("sign-in"))
     }
 
+    /// Every sign-in shows exactly the orders in the design.
+    func testOrdersMatchDesign() {
+        signIn(); tap(button("All orders")); see(button("order-card")); shot("orders")
+        let expected = [("Delivered Dec 16", "6134380S · $311.24 USD"), ("Delivered Dec 7", "6064260S · $311.24 USD"),
+                        ("Delivered Sep 17", "5836316S · $309.99 USD"), ("Delivered Sep 15", "5831232S · $61.24 USD"),
+                        ("Delivered Mar 19", "25338381W · $139.99 USD"), ("Confirmed", "23145964W · $173.97 USD")]
+        let cards = app.buttons.matching(identifier: "order-card")
+        XCTAssertEqual(cards.count, expected.count)
+        for (index, order) in expected.enumerated() {
+            XCTAssertEqual(cards.element(boundBy: index).label, "\(order.0), \(order.1)")
+        }
+        app.swipeUp(); shot("orders-2"); app.swipeUp(); shot("orders-3")
+    }
+
+    func testLastOrder() {
+        signIn(); tap(button("All orders"))
+        tap(app.buttons.matching(identifier: "order-card").element(boundBy: 5))
+        see(text("Order 23145964W")); see(text("We've got your order")); see(text("Ride Jackson Snowboard Boots 2025")); shot("last-order")
+        tap(button("Buy again")); see(button("checkout"))
+    }
+
     func testOrdersAndInvoice() {
         signIn()
         tap(button("All orders"))
-        see(button("order-card")); shot("orders")
-        show("Delivered"); XCTAssertEqual(app.buttons.matching(identifier: "order-card").count, 3)
-        show("Open"); XCTAssertEqual(app.buttons.matching(identifier: "order-card").count, 2)
-        tap(app.buttons.matching(identifier: "order-card").element(boundBy: 1))
-        see(text("Order 7281907S")); shot("order")
+        see(button("order-card"))
+        show("Delivered"); XCTAssertEqual(app.buttons.matching(identifier: "order-card").count, 5)
+        show("Open"); XCTAssertEqual(app.buttons.matching(identifier: "order-card").count, 1)
+        show("All")
+        tap(app.buttons.matching(identifier: "order-card").element(boundBy: 3))
+        see(text("Order 5831232S")); see(text("Arc'teryx Mallow Toque")); see(text("Armada Murph Windbreaker - Unisex")); shot("order")
         tap(button("order-progress")); see(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Order placed'")).firstMatch)
         scroll(to: button("view-invoice")); shot("order-bottom"); button("view-invoice").tap()
-        see(text("INV-7281907S")); shot("invoice")
+        see(text("INV-5831232S")); shot("invoice")
         tap(button("share-pdf")); shot("share-pdf")
+    }
+
+    func testOrderedProductOpens() {
+        signIn(); tap(button("All orders"))
+        tap(app.buttons.matching(identifier: "order-card").element(boundBy: 3))
+        tap(text("Arc'teryx Mallow Toque")); see(text("product-title")); shot("past-product")
     }
 
     private func show(_ filter: String) { tap(button("filter-orders")); tap(button(filter)) }
 
-    func testDiscountedOrder() {
-        signIn(); tap(button("All orders")); see(text("Welcome, Nora! You have 1,840 points"))
-        XCTAssertEqual(app.buttons.matching(identifier: "order-card").count, 6)
-        tap(app.buttons.matching(identifier: "order-card").element(boundBy: 0))
-        see(text("Order 7284193S")); shot("discount-order")
-        see(text("Winter Sale (25% off)")); see(text("-$75.24")); see(text("$248.85"))
-        tap(button("view-invoice")); see(text("SAMPLE INVOICE")); see(text("INV-7284193S")); shot("discount-invoice")
-    }
-
     func testReturnAndCancel() {
-        signIn(); tap(button("All orders"))
-        tap(button("order-card")); see(text("Order 7284193S"))
+        signIn(); tap(button("All orders")); show("Open")
+        tap(button("order-card")); see(text("Order 23145964W"))
         scroll(to: button("Cancel Order")); button("Cancel Order").tap()
         app.alerts.buttons["Cancel Order"].tap()
         XCTAssertTrue(button("Cancel Order").waitForNonExistence(timeout: 5))
