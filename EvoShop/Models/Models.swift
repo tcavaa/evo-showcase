@@ -96,7 +96,7 @@ struct Order: Identifiable, Hashable {
     var subtotal: Double { lines.reduce(0) { $0 + $1.total }.cents }
     var total: Double { (subtotal - discount + shipping + tax).cents }
     var itemCount: Int { lines.reduce(0) { $0 + $1.quantity } }
-    var invoiceNumber: String { id.replacingOccurrences(of: "EVO", with: "INV") }
+    var invoiceNumber: String { "INV-" + id }
 
     struct Event: Hashable { let title, detail: String; let date: Date?; let done: Bool }
 

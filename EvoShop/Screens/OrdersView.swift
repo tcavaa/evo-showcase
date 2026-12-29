@@ -142,7 +142,7 @@ struct OrderDetailView: View {
             }
             .padding(16).orderCard()
             VStack(alignment: .leading, spacing: 0) {
-                info("Contact", order.address.name == store.user?.fullName ? store.user?.email ?? "" : order.address.name)
+                info("Contact", store.user?.email ?? "")
                 Divider()
                 info("Ship to", "\(order.address.name)\n\(order.address.street)\n\(order.address.city)\nUnited States")
                 Divider()
@@ -186,12 +186,17 @@ struct OrderDetailView: View {
             .buttonStyle(.plain).accessibilityIdentifier("order-progress")
             if showProgress { timeline(order) }
             if let tracking = order.tracking {
+                VStack(spacing: 14) {
                 HStack(spacing: 12) {
                     Image(systemName: "truck.box.fill").font(.system(size: 20)).foregroundStyle(.white).frame(width: 48, height: 48).background(Color.ink, in: .rect(cornerRadius: 12))
                     VStack(alignment: .leading, spacing: 1) { Text(order.carrier).foregroundStyle(Color.subtle); Text(tracking).underline() }.font(.body(14)).lineLimit(1).minimumScaleFactor(0.8)
                     Spacer(minLength: 0)
                     Button("Copy tracking number", systemImage: "doc.on.doc") { UIPasteboard.general.string = tracking; store.show("Tracking number copied") }
                         .labelStyle(.iconOnly).frame(width: 44, height: 44).contentShape(.rect).buttonStyle(.plain)
+                }
+                if order.status == .delivered {
+                    Button("Leave a Review") { store.show("Reviews open in the live app") }.buttonStyle(PillButton(kind: .green))
+                }
                 }
                 .padding(14).background(Color(hex: 0xF5F5F5), in: .rect(cornerRadius: 16))
             }
@@ -241,7 +246,7 @@ struct OrderLineRow: View {
                 }
             VStack(alignment: .leading, spacing: 3) {
                 Text(line.title).font(.body(15))
-                if !line.options.isEmpty { Text(line.options).font(.body(13)).foregroundStyle(Color.subtle).lineLimit(3) }
+                if !line.options.isEmpty { Text(line.options.replacingOccurrences(of: " · ", with: " / ")).font(.body(13)).foregroundStyle(Color.subtle).lineLimit(3) }
             }
             Spacer(minLength: 8)
             Text(line.total.money).font(.body(15))
@@ -258,7 +263,11 @@ struct OrderTotals: View {
         AmountRow(label: "Shipping", value: order.shipping == 0 ? "Free" : order.shipping.money)
         AmountRow(label: "Tax", value: order.tax.money)
         Divider()
-        AmountRow(label: "Total", value: order.total.money, strong: true)
+        HStack(alignment: .firstTextBaseline) {
+            Text("Total").font(.bold(19)); Spacer()
+            Text("USD").font(.body(13)).foregroundStyle(Color.subtle)
+            Text(order.total.money).font(.bold(19))
+        }
     }
 }
 
@@ -278,8 +287,9 @@ struct TrackOrderView: View {
                 Button("Track") {
                     let wanted = number.trimmingCharacters(in: .whitespaces).uppercased()
                     let owner = email.trimmingCharacters(in: .whitespaces).lowercased()
-                    let known = owner == store.user?.email.lowercased() ? store.orders : DemoData.account(owner)?.orders ?? []
-                    result = known.first { $0.id == wanted || $0.id == "EVO-" + wanted }
+                    let known = owner == store.user?.email.lowercased() ? store.orders
+                        : store.user == nil || owner == DemoData.user.email ? DemoData.orders : []
+                    result = known.first { $0.id == wanted || $0.id == wanted + "S" }
                     failed = result == nil
                 }
                 .buttonStyle(PillButton()).disabled(number.isEmpty || !email.isEmail).accessibilityIdentifier("track")

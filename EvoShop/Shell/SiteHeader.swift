@@ -22,7 +22,15 @@ struct SiteHeader: View {
                 }
                 .accessibilityLabel("evo home")
                 Spacer()
-                icon("person", "Account") { store.open(.account) }
+                if let user = store.user {
+                    Button { store.open(.account) } label: {
+                        Text(user.firstName.prefix(1).uppercased()).font(.body(16)).frame(width: 34, height: 34)
+                            .background(Color.mist, in: .circle).overlay(Circle().stroke(Color.hairline)).frame(width: 44, height: 44).contentShape(.rect)
+                    }
+                    .accessibilityLabel("Account")
+                } else {
+                    icon("person", "Account") { store.open(.account) }
+                }
                 icon("cart", "Cart, \(store.cartCount) items") { store.toggle(.cart) }
                     .overlay(alignment: .topTrailing) {
                         if store.cartCount > 0 {

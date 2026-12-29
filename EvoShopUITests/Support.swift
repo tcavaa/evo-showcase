@@ -6,6 +6,7 @@ class EvoTestCase: XCTestCase {
     override func setUp() {
         continueAfterFailure = false
         app = XCUIApplication()
+        app.launchArguments = ["-sessionEmail", ""] // start signed out, whatever an earlier test saved
         app.launch()
         XCTAssertTrue(app.buttons["Menu"].waitForExistence(timeout: 15))
     }
@@ -53,8 +54,14 @@ class EvoTestCase: XCTestCase {
 
     func signIn() {
         tap(button("Account"))
-        tap(button("demo-sign-in"))
-        see(text("Hi, Jamie"))
+        fillLogin()
+        see(text("Hi, Nora"))
+    }
+
+    func fillLogin(email: String = "visitor@example.com", password: String = "12345678") {
+        type(email, in: "Email")
+        type(password, in: "Password", secure: true)
+        tap(button("sign-in"))
     }
 
     func type(_ value: String, in label: String, secure: Bool = false) {

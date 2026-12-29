@@ -39,13 +39,13 @@ final class ShopTests: EvoTestCase {
         tap(promo); promo.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 6) + "POWDER10\n"); see(text("Discount"), 5)
         tap(button("checkout"))
         see(text("Sign in to check out")); shot("checkout-login")
-        tap(button("demo-sign-in"))
+        fillLogin()
         see(text("Ship to")); shot("checkout")
         tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Express'")).firstMatch)
         button("place-order").tap()
         see(text("You're all set")); shot("confirmation")
         tap(button("view-order"))
-        see(text("Order EVO-20491006")); shot("new-order")
+        see(text("Order 7291006S")); shot("new-order")
         XCTAssertTrue(button("Cart, 0 items").exists)
     }
 

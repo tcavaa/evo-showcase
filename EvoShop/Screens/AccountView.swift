@@ -77,36 +77,35 @@ struct LoginForm: View {
     let onSuccess: () -> Void
     @State private var email = ""
     @State private var password = ""
-    @State private var failed = false
+    @State private var error: String?
     @State private var busy = false
     @State private var resetSent = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            FormField(label: "Email", text: $email, keyboard: .emailAddress, content: .username)
-            FormField(label: "Password", text: $password, content: .password, secure: true)
-            if failed { Label("That email and password don't match.", systemImage: "exclamationmark.circle").font(.bold(14)).foregroundStyle(Color.rust).accessibilityIdentifier("login-error") }
+            FormField(label: "Email", text: $email, keyboard: .emailAddress, content: .emailAddress)
+            FormField(label: "Password", text: $password, content: .oneTimeCode, secure: true)
+            if let error { Label(error, systemImage: "exclamationmark.circle").font(.bold(14)).foregroundStyle(Color.rust).accessibilityIdentifier("login-error") }
             Button { resetSent = true } label: { Text("Forgot your password?").underline().font(.body(14)).frame(minHeight: 32) }.buttonStyle(.plain)
             Button(action: submit) { if busy { ProgressView().tint(.white) } else { Text("Sign In") } }
                 .buttonStyle(PillButton()).disabled(email.isEmpty || password.isEmpty || busy).accessibilityIdentifier("sign-in")
-            Button("Use Demo Account") { useDemo(DemoData.user) }
-                .buttonStyle(PillButton(kind: .green)).disabled(busy).accessibilityIdentifier("demo-sign-in")
-            Button("Use Casey's Demo Account") { useDemo(DemoData.casey) }
-                .buttonStyle(PillButton(kind: .outline)).disabled(busy).accessibilityIdentifier("casey-sign-in")
         }
         .alert("Check your inbox", isPresented: $resetSent) {} message: { Text("In the live app, a reset link would be on its way. This demo doesn't send email.") }
     }
 
-    private func useDemo(_ user: User) { email = user.email; password = DemoData.password; submit() }
-
     private func submit() {
-        failed = false
-        busy = true
+        error = nil
         UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+        guard email.trimmingCharacters(in: .whitespaces).isEmail else { error = "Please enter a valid email address."; return }
+        busy = true
+        // Emptying the field before this page closes keeps iOS from offering to save the demo password.
+        let entered = password
+        let correct = entered == DemoData.password
+        if correct { password = "" }
         Task {
             try? await Task.sleep(for: .seconds(0.6))
             busy = false
-            if store.signIn(email: email, password: password) { onSuccess() } else { failed = true }
+            if store.signIn(email: email, password: entered) { onSuccess() } else { error = "Incorrect password. Please try again." }
         }
     }
 }
@@ -131,7 +130,7 @@ struct CreateAccountView: View {
                     store.path = [.account]
                 }
                 .buttonStyle(PillButton()).disabled(first.isEmpty || last.isEmpty || !email.isEmail || password.count < 6).padding(.top, 8)
-                Text("Demo only. Nothing you type is stored or sent.").font(.body(13)).foregroundStyle(Color.subtle)
+                Text("Demo only. Your name and email are kept on this phone until you sign out, and never sent.").font(.body(13)).foregroundStyle(Color.subtle)
             }
             .padding(.horizontal, 16)
         }

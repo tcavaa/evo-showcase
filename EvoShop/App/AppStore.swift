@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// All app state. It lives in memory only, so every launch starts a fresh demo.
+/// All app state. Only the signed-in user is remembered between launches; everything else starts fresh.
 @MainActor @Observable
 final class AppStore {
     enum Overlay { case menu, search, cart, chat, checkout }
@@ -39,22 +39,49 @@ final class AppStore {
     // MARK: Session
 
     func signIn(email: String, password: String) -> Bool {
-        guard let account = DemoData.account(email), password == DemoData.password else { return false }
-        user = account.user
-        orders = account.orders + orders
-        wishlist += account.wishlist.filter { !wishlist.contains($0) }
-        show("Welcome back, \(account.user.firstName)")
+        guard password == DemoData.password else { return false }
+        startSession(email: email.trimmingCharacters(in: .whitespaces).lowercased())
+        show("Welcome back, \(DemoData.user.firstName)")
         return true
     }
 
+    /// Signs the last user back in after a relaunch.
+    init() {
+        let saved = UserDefaults.standard
+        guard let email = saved.string(forKey: Self.emailKey), !email.isEmpty else { return }
+        if let name = saved.stringArray(forKey: Self.nameKey), name.count == 2 { startNewUser(firstName: name[0], lastName: name[1], email: email) }
+        else { startSession(email: email) }
+    }
+
+    private static let emailKey = "sessionEmail"
+    private static let nameKey = "sessionName"
+
+    private func startSession(email: String) {
+        var signedIn = DemoData.user
+        signedIn.email = email
+        user = signedIn
+        orders = DemoData.orders + orders
+        wishlist += DemoData.wishlist.filter { !wishlist.contains($0) }
+        UserDefaults.standard.set(email, forKey: Self.emailKey)
+        UserDefaults.standard.removeObject(forKey: Self.nameKey)
+    }
+
     func createAccount(firstName: String, lastName: String, email: String) {
+        startNewUser(firstName: firstName, lastName: lastName, email: email)
+        show("Welcome to evo, \(firstName)")
+    }
+
+    private func startNewUser(firstName: String, lastName: String, email: String) {
         user = User(firstName: firstName, lastName: lastName, email: email, phone: "", memberSince: .now, points: 0,
                     addresses: [DemoData.user.addresses[0].named("\(firstName) \(lastName)")], cards: DemoData.user.cards)
-        show("Welcome to evo, \(firstName)")
+        UserDefaults.standard.set(email, forKey: Self.emailKey)
+        UserDefaults.standard.set([firstName, lastName], forKey: Self.nameKey)
     }
 
     func signOut() {
         user = nil
+        UserDefaults.standard.removeObject(forKey: Self.emailKey)
+        UserDefaults.standard.removeObject(forKey: Self.nameKey)
         orders = []
         wishlist = []
         path = []
@@ -93,7 +120,7 @@ final class AppStore {
 
     func placeOrder(address: Address, delivery: DeliveryMethod, card: String) -> Order {
         let order = Order(
-            id: "EVO-\(20_491_000 + orders.count)", placed: .now, status: .processing,
+            id: "\(7_291_000 + orders.count)S", placed: .now, status: .processing,
             lines: cart.map { OrderLine(productID: $0.product.id, title: $0.product.title, image: $0.image, sku: $0.product.sku,
                                         color: $0.color, size: $0.size, quantity: $0.quantity, unitPrice: $0.product.price) },
             discount: discount, shipping: delivery.price ?? shipping, tax: tax, payment: card, address: address,

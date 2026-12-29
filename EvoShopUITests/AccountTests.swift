@@ -1,23 +1,27 @@
 import XCTest
 
 final class AccountTests: EvoTestCase {
-    func testWrongPasswordThenManualSignIn() {
+    func testLoginErrorsThenAnyEmailIsRemembered() {
         tap(button("Account")); shot("login")
-        type("jamie@example.com", in: "Email")
-        type("wrong", in: "Password", secure: true)
-        tap(button("sign-in")); see(app.descendants(matching: .any)["login-error"].firstMatch); shot("login-error")
-        let field = app.secureTextFields["Password"]
-        tap(field); field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 8) + "powder2027")
+        fillLogin(email: "not-an-email", password: "wrong")
+        see(text("Please enter a valid email address."))
+        let email = app.textFields["Email"], password = app.secureTextFields["Password"]
+        tap(email); email.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 14) + "sky.walker@example.org")
+        tap(button("sign-in")); see(text("Incorrect password. Please try again.")); shot("login-error")
+        tap(password); password.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 8) + "12345678")
         tap(button("sign-in"))
-        see(text("Hi, Jamie")); shot("account")
-        scroll(to: button("sign-out"))
-        if !button("sign-out").isHittable {
-            // iOS offers to save a typed password. Its prompt belongs to another process, so press "Not Now" by position.
-            app.coordinate(withNormalizedOffset: CGVector(dx: 0.317, dy: 0.627)).tap()
-            Thread.sleep(forTimeInterval: 1.5)
-        }
-        tap(button("sign-out"))
-        see(text("Sign In"))
+        see(text("Hi, Nora")); see(text("sky.walker@example.org")); shot("account")
+
+        app.launchArguments = []
+        app.launch()
+        tap(button("Account")); see(text("sky.walker@example.org"))
+        tap(button("All orders")); tap(button("order-card")); see(text("sky.walker@example.org")); shot("order-email")
+        toTop(); toTop(); menu("Ask an Expert"); see(app.textFields["Email"])
+        XCTAssertEqual(app.textFields["Email"].value as? String, "sky.walker@example.org")
+        toTop(); tap(button("Account"))
+        scroll(to: button("sign-out")); tap(button("sign-out")); see(button("Menu"))
+        app.launch()
+        tap(button("Account")); see(button("sign-in"))
     }
 
     func testOrdersAndInvoice() {
@@ -27,28 +31,27 @@ final class AccountTests: EvoTestCase {
         show("Delivered"); XCTAssertEqual(app.buttons.matching(identifier: "order-card").count, 3)
         show("Open"); XCTAssertEqual(app.buttons.matching(identifier: "order-card").count, 2)
         tap(app.buttons.matching(identifier: "order-card").element(boundBy: 1))
-        see(text("Order EVO-20481907")); shot("order")
+        see(text("Order 7281907S")); shot("order")
         tap(button("order-progress")); see(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Order placed'")).firstMatch)
         scroll(to: button("view-invoice")); shot("order-bottom"); button("view-invoice").tap()
-        see(text("INV-20481907")); shot("invoice")
+        see(text("INV-7281907S")); shot("invoice")
         tap(button("share-pdf")); shot("share-pdf")
     }
 
     private func show(_ filter: String) { tap(button("filter-orders")); tap(button(filter)) }
 
-    func testCaseyDiscountedOrder() {
-        tap(button("Account")); tap(button("casey-sign-in")); see(text("Hi, Casey")); shot("casey-account")
-        tap(button("All orders")); see(text("Welcome, Casey! You have 965 points")); shot("casey-orders")
+    func testDiscountedOrder() {
+        signIn(); tap(button("All orders")); see(text("Welcome, Nora! You have 1,840 points"))
         XCTAssertEqual(app.buttons.matching(identifier: "order-card").count, 6)
-        tap(app.buttons.matching(identifier: "order-card").element(boundBy: 1))
-        see(text("Order EVO-20472816")); shot("casey-order")
+        tap(app.buttons.matching(identifier: "order-card").element(boundBy: 0))
+        see(text("Order 7284193S")); shot("discount-order")
         see(text("Winter Sale (25% off)")); see(text("-$75.24")); see(text("$248.85"))
-        tap(button("view-invoice")); see(text("SAMPLE INVOICE")); see(text("INV-20472816")); shot("casey-invoice")
+        tap(button("view-invoice")); see(text("SAMPLE INVOICE")); see(text("INV-7284193S")); shot("discount-invoice")
     }
 
     func testReturnAndCancel() {
         signIn(); tap(button("All orders"))
-        tap(button("order-card")); see(text("Order EVO-20484113"))
+        tap(button("order-card")); see(text("Order 7284193S"))
         scroll(to: button("Cancel Order")); button("Cancel Order").tap()
         app.alerts.buttons["Cancel Order"].tap()
         XCTAssertTrue(button("Cancel Order").waitForNonExistence(timeout: 5))
