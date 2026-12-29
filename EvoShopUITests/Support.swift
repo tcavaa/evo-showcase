@@ -29,7 +29,9 @@ class EvoTestCase: XCTestCase {
             let screen = app.frame, keyboard = app.keyboards.firstMatch
             let bottom = keyboard.exists && keyboard.frame.minY > 300 ? keyboard.frame.minY - 10 : screen.maxY - 90
             let y = element.frame.midY
-            if element.isHittable, y < bottom { return }
+            // While typing, the target is always page content, so it must also sit below the site header.
+            let top: CGFloat = keyboard.exists ? 245 : 0
+            if element.isHittable, y > top, y < bottom { return }
             let up = y > 300
             let middle = app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 8, dy: up ? 380 : 260))
             let distance = up ? -min(140, max(40, y - bottom + 60)) : 120

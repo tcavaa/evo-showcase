@@ -25,7 +25,6 @@ final class InfoTests: EvoTestCase {
         type("Sam", in: "Name"); type("sam@example.com", in: "Email")
         let message = app.descendants(matching: .any).matching(NSPredicate(format: "label == 'Message' AND (elementType == 49 OR elementType == 52)")).firstMatch
         tap(message); message.typeText("Hello from the test")
-        app.swipeUp()
         tap(button("send-message")); see(text("Message received"))
     }
 

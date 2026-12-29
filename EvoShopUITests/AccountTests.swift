@@ -10,7 +10,13 @@ final class AccountTests: EvoTestCase {
         tap(field); field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 8) + "powder2027")
         tap(button("sign-in"))
         see(text("Hi, Jamie")); shot("account")
-        scroll(to: button("sign-out")); button("sign-out").tap()
+        scroll(to: button("sign-out"))
+        if !button("sign-out").isHittable {
+            // iOS offers to save a typed password. Its prompt belongs to another process, so press "Not Now" by position.
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.317, dy: 0.627)).tap()
+            Thread.sleep(forTimeInterval: 1.5)
+        }
+        tap(button("sign-out"))
         see(text("Sign In"))
     }
 
