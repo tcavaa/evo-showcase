@@ -46,7 +46,7 @@ struct RootView: View {
 }
 
 enum Route: Hashable {
-    case list(ProductList), brands, product(Product), search(String), wishlist
+    case list(ProductList), brands, product(Product), ordered(OrderLine), search(String), wishlist
     case account, createAccount, orders, order(String), invoices, invoice(String), trackOrder, addresses, payment
     case trips, trip(Trip), locations, location(StoreLocation)
     case rentals, services, membership, about, contact, help, helpTopic(HelpTopic)
@@ -57,6 +57,7 @@ enum Route: Hashable {
         case .list(let list): list.title
         case .brands: "Brands"
         case .product(let product): product.title
+        case .ordered(let line): line.title
         case .search: "Search"
         case .wishlist: "Wishlist"
         case .account: "Account"
@@ -89,6 +90,7 @@ enum Route: Hashable {
         case .list(let list): ProductListView(list: list)
         case .brands: BrandsView()
         case .product(let product): ProductView(product: product)
+        case .ordered(let line): if let product = line.product { ProductView(product: product, ordered: line) }
         case .search(let query): SearchResultsView(query: query)
         case .wishlist: WishlistView()
         case .account: AccountView()

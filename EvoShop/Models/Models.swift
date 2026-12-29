@@ -5,7 +5,7 @@ struct Product: Codable, Identifiable, Hashable {
     struct Size: Codable, Hashable { let name: String; let inStock: Bool }
 
     let id, title, brand, category, sku: String
-    let price: Double
+    var price: Double
     let compareAt: Double?
     let colors: [Variant]
     let sizes: [Size]
@@ -53,6 +53,12 @@ struct OrderLine: Hashable, Identifiable {
     let unitPrice: Double
     var id: String { productID + color + size }
     var total: Double { (unitPrice * Double(quantity)).cents }
+    /// The product as it was ordered, at the price on the order rather than today's.
+    var product: Product? {
+        guard var product = Catalog.product(productID) else { return nil }
+        product.price = unitPrice
+        return product
+    }
     var options: String { [color, size].filter { !$0.isEmpty }.joined(separator: " · ") }
 }
 

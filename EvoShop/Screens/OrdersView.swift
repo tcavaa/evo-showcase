@@ -136,7 +136,7 @@ struct OrderDetailView: View {
             delivery(order)
             VStack(alignment: .leading, spacing: 20) {
                 ForEach(order.lines) { line in
-                    Button { if let product = Catalog.product(line.productID) { store.open(.product(product)) } } label: { OrderLineRow(line: line) }.buttonStyle(.plain)
+                    Button { if line.product != nil { store.open(.ordered(line)) } } label: { OrderLineRow(line: line) }.buttonStyle(.plain)
                 }
                 VStack(spacing: 10) { OrderTotals(order: order) }
             }

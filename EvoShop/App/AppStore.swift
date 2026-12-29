@@ -135,7 +135,7 @@ final class AppStore {
 
     func reorder(_ order: Order) {
         for line in order.lines {
-            if let product = Catalog.product(line.productID) { add(product, color: line.color, size: line.size, quantity: line.quantity) }
+            if let product = line.product { add(product, color: line.color, size: line.size, quantity: line.quantity) }
         }
         withAnimation(.snappy) { overlay = .cart }
     }

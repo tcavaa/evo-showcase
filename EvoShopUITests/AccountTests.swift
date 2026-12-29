@@ -66,6 +66,17 @@ final class AccountTests: EvoTestCase {
         tap(text("Arc'teryx Mallow Toque")); see(text("product-title")); shot("past-product")
     }
 
+    /// A product opened from an order shows the price and size that were bought.
+    func testOrderedProductMatchesOrder() {
+        signIn(); tap(button("All orders"))
+        tap(app.buttons.matching(identifier: "order-card").element(boundBy: 1))
+        tap(text("Salomon S/Pro Supra BOA 100 Ski Boots 2026 - Used")); see(text("product-title"))
+        see(app.staticTexts.matching(NSPredicate(format: "label CONTAINS '$163.13'")).firstMatch); shot("ordered-product")
+        scroll(to: text("Size: 26.5 - Damaged Packaging")); shot("ordered-size")
+        let sizes = app.buttons.matching(identifier: "size")
+        XCTAssertEqual(sizes.matching(NSPredicate(format: "selected == true")).firstMatch.label, "26.5 - Damaged Packaging")
+    }
+
     private func show(_ filter: String) { tap(button("filter-orders")); tap(button(filter)) }
 
     func testReturnAndCancel() {

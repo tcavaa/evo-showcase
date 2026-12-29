@@ -3,6 +3,8 @@ import SwiftUI
 struct ProductView: View {
     @Environment(AppStore.self) private var store
     let product: Product
+    /// Set when opened from an order, so the page starts on the color and size that were bought.
+    var ordered: OrderLine?
     @State private var colorIndex = 0
     @State private var imageIndex = 0
     @State private var size: String?
@@ -56,7 +58,14 @@ struct ProductView: View {
             case .stores: StoreAvailabilityView(product: product)
             }
         }
-        .onAppear { if product.sizes.count == 1 { size = product.sizes[0].name } }
+        .onAppear {
+            guard size == nil else { return }
+            if product.sizes.count == 1 { size = product.sizes[0].name }
+            if let ordered {
+                colorIndex = product.colors.firstIndex { $0.name == ordered.color } ?? 0
+                size = product.sizes.first { $0.name == ordered.size }?.name
+            }
+        }
     }
 
     private var gallery: some View {
@@ -124,10 +133,10 @@ struct ProductView: View {
                     Button { sheet = .sizeGuide } label: { Text("Size Guide").underline().font(.body(14)).frame(minHeight: 32) }.buttonStyle(.plain)
                 }
             }
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 76), spacing: 10)], spacing: 10) {
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: product.sizes.contains { $0.name.count > 12 } ? 150 : 76), spacing: 10)], spacing: 10) {
                 ForEach(product.sizes, id: \.name) { item in
                     Button { size = item.name; needsSize = false } label: {
-                        Text(item.name).font(.body(15)).strikethrough(!item.inStock).lineLimit(1).minimumScaleFactor(0.7).padding(.horizontal, 6)
+                        Text(item.name).font(.body(15)).strikethrough(!item.inStock).lineLimit(2).minimumScaleFactor(0.7).padding(.horizontal, 6)
                             .frame(maxWidth: .infinity, minHeight: 48)
                             .foregroundStyle(size == item.name ? .white : item.inStock ? Color.ink : Color(hex: 0xA3A3A3))
                             .background(size == item.name ? Color.ink : .white, in: .rect(cornerRadius: 10))
