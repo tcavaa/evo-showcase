@@ -27,7 +27,7 @@ final class AccountTests: EvoTestCase {
     /// Every sign-in shows exactly the orders in the design.
     func testOrdersMatchDesign() {
         signIn(); tap(button("All orders")); see(button("order-card")); shot("orders")
-        let expected = [("Delivered Dec 16", "6134380S · $311.24 USD"), ("Delivered Dec 7", "6064260S · $311.24 USD"),
+        let expected = [("Delivered Dec 16", "6134380S · $311.24 USD"), ("Delivered Dec 7", "6064260S · $97.88 USD"),
                         ("Delivered Sep 17", "5836316S · $309.99 USD"), ("Delivered Sep 15", "5831232S · $61.24 USD"),
                         ("Delivered Mar 19", "25338381W · $139.99 USD"), ("Confirmed", "23145964W · $173.97 USD")]
         let cards = app.buttons.matching(identifier: "order-card")

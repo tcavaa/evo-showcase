@@ -133,5 +133,5 @@ enum DeliveryMethod: String, CaseIterable, Identifiable {
     }
     /// nil means the cart's own shipping rule applies.
     var price: Double? { switch self { case .standard: nil; case .express: 24.95; case .pickup: 0 } }
-    var carrier: String { switch self { case .standard: "UPS Ground"; case .express: "UPS 2nd Day Air"; case .pickup: "evo Seattle" } }
+    var carrier: String { switch self { case .standard: "FedEx Ground"; case .express: "FedEx 2Day"; case .pickup: "evo Seattle" } }
 }

@@ -18,11 +18,12 @@ enum DemoData {
 
     /// The orders from the design, newest first: same products, numbers, dates and totals.
     static let orders: [Order] = [
-        order("6134380S", placed: (2026, 12, 11), delivered: (2026, 12, 16), [line("242447510", size: "26.5", price: 311.24)], tracking: "1Z999AA10123456784"),
-        order("6064260S", placed: (2026, 12, 2), delivered: (2026, 12, 7), [line("242447510", size: "27.5", price: 311.24)], tracking: "1Z999AA10123456123"),
-        order("5836316S", placed: (2026, 9, 12), delivered: (2026, 9, 17), [line("757939862", size: "177 cm", price: 309.99)], tracking: "1Z999AA10123455870"),
-        order("5831232S", placed: (2026, 9, 10), delivered: (2026, 9, 15), [line("610549398", price: 36.25), line("297727126", size: "M", price: 24.99)], tracking: "1Z999AA10123451029"),
-        order("25338381W", placed: (2026, 3, 14), delivered: (2026, 3, 19), [line("300138134", size: "10", price: 139.99)], tracking: "1Z999AA10123440918"),
+        order("6134380S", placed: (2026, 12, 11), delivered: (2026, 12, 16), [line("242447510", size: "26.5", price: 311.24)], tracking: "553914027718"),
+        order("6064260S", placed: (2026, 12, 2), delivered: (2026, 12, 7), [line("050863254", size: "26.5 - Damaged Packaging", price: 163.13)],
+              discount: 65.25, discountLabel: "Christmas Sale (40% OFF)", tracking: "553906135394"),
+        order("5836316S", placed: (2026, 9, 12), delivered: (2026, 9, 17), [line("757939862", size: "177 cm", price: 309.99)], tracking: "551738204465"),
+        order("5831232S", placed: (2026, 9, 10), delivered: (2026, 9, 15), [line("610549398", price: 36.25), line("297727126", size: "M", price: 24.99)], tracking: "551702958831"),
+        order("25338381W", placed: (2026, 3, 14), delivered: (2026, 3, 19), [line("300138134", size: "10", price: 139.99)], tracking: "547120663907"),
         order("23145964W", placed: (2026, 3, 2), delivered: nil, [line("300138134", size: "9.5", price: 173.97)]),
     ]
 
@@ -39,10 +40,10 @@ enum DemoData {
     }
 
     /// Prices already include tax, so each total matches the design to the cent.
-    private static func order(_ id: String, placed: Day, delivered: Day?, _ lines: [OrderLine], tracking: String? = nil) -> Order {
+    private static func order(_ id: String, placed: Day, delivered: Day?, _ lines: [OrderLine], discount: Double = 0, discountLabel: String = "", tracking: String? = nil) -> Order {
         let placedDate = date(placed, hour: 9, minute: 41)
-        return Order(id: id, placed: placedDate, status: delivered == nil ? .processing : .delivered, lines: lines, discount: 0, shipping: 0, tax: 0,
-                     payment: user.cards[0], address: user.addresses[0], carrier: "UPS Ground", tracking: tracking,
-                     estimate: placedDate.addingTimeInterval(5 * 86400), delivered: delivered.map { date($0, hour: 14, minute: 20) })
+        return Order(id: id, placed: placedDate, status: delivered == nil ? .processing : .delivered, lines: lines, discount: discount, shipping: 0, tax: 0,
+                     payment: user.cards[0], address: user.addresses[0], carrier: "FedEx", tracking: tracking,
+                     estimate: placedDate.addingTimeInterval(5 * 86400), delivered: delivered.map { date($0, hour: 14, minute: 22) }, discountLabel: discountLabel)
     }
 }

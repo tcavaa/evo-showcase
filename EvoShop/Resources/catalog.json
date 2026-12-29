@@ -3743,5 +3743,41 @@
 "rating": 5,
 "reviewCount": 58,
 "archived": true
+},
+{
+"id": "050863254",
+"title": "Salomon S/Pro Supra BOA 100 Ski Boots 2026 - Used",
+"brand": "Salomon",
+"category": "ski-boots",
+"sku": "EB-268291-1011",
+"price": 345.76,
+"compareAt": 519.95,
+"colors": [
+{
+"name": "Black / Dark Grey Metallic /Burgundy Metallic",
+"images": [
+"https://cdn.shopify.com/s/files/1/0679/7882/1782/files/product-image-1188322.jpg",
+"https://cdn.shopify.com/s/files/1/0679/7882/1782/files/product-image-1188327.jpg",
+"https://cdn.shopify.com/s/files/1/0679/7882/1782/files/product-image-1188319.jpg"
+]
+}
+],
+"sizes": [
+{
+"name": "25.5 - Damaged Packaging",
+"inStock": true
+},
+{
+"name": "26.5 - Damaged Packaging",
+"inStock": true
+},
+{
+"name": "27.5 - Damaged Packaging",
+"inStock": true
+}
+],
+"rating": 4.5,
+"reviewCount": 122,
+"archived": true
 }
 ]
