@@ -1,0 +1,72 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 77;
+	objects = {
+		E00000000000000000000001 = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = EvoShop.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		E00000000000000000000021 = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = EvoShopUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		E00000000000000000000002 = {isa = PBXFileSystemSynchronizedRootGroup; path = EvoShop; sourceTree = "<group>"; };
+		E00000000000000000000022 = {isa = PBXFileSystemSynchronizedRootGroup; path = EvoShopUITests; sourceTree = "<group>"; };
+		E00000000000000000000003 = {isa = PBXGroup; children = (E00000000000000000000002, E00000000000000000000022, E00000000000000000000004); sourceTree = "<group>"; };
+		E00000000000000000000004 = {isa = PBXGroup; children = (E00000000000000000000001, E00000000000000000000021); name = Products; sourceTree = "<group>"; };
+		E00000000000000000000005 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		E00000000000000000000006 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		E00000000000000000000007 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		E00000000000000000000025 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		E00000000000000000000026 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		E00000000000000000000008 = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = E0000000000000000000000B;
+			buildPhases = (E00000000000000000000005, E00000000000000000000006, E00000000000000000000007);
+			buildRules = ();
+			dependencies = ();
+			fileSystemSynchronizedGroups = (E00000000000000000000002);
+			name = EvoShop;
+			productName = EvoShop;
+			productReference = E00000000000000000000001;
+			productType = "com.apple.product-type.application";
+		};
+		E00000000000000000000028 = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = E0000000000000000000002B;
+			buildPhases = (E00000000000000000000025, E00000000000000000000026);
+			buildRules = ();
+			dependencies = (E00000000000000000000029);
+			fileSystemSynchronizedGroups = (E00000000000000000000022);
+			name = EvoShopUITests;
+			productName = EvoShopUITests;
+			productReference = E00000000000000000000021;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		E0000000000000000000002A = {isa = PBXContainerItemProxy; containerPortal = E00000000000000000000009; proxyType = 1; remoteGlobalIDString = E00000000000000000000008; remoteInfo = EvoShop; };
+		E00000000000000000000029 = {isa = PBXTargetDependency; target = E00000000000000000000008; targetProxy = E0000000000000000000002A; };
+		E00000000000000000000009 = {
+			isa = PBXProject;
+			attributes = {BuildIndependentTargetsInParallel = 1; LastUpgradeCheck = 2700; TargetAttributes = {E00000000000000000000028 = {TestTargetID = E00000000000000000000008; }; }; };
+			buildConfigurationList = E0000000000000000000000A;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (en, Base);
+			mainGroup = E00000000000000000000003;
+			productRefGroup = E00000000000000000000004;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (E00000000000000000000008, E00000000000000000000028);
+		};
+		E0000000000000000000000C = {isa = XCBuildConfiguration; name = Debug; buildSettings = {
+			ALWAYS_SEARCH_USER_PATHS = NO; CLANG_ENABLE_MODULES = YES; COPY_PHASE_STRIP = NO; DEBUG_INFORMATION_FORMAT = dwarf; ENABLE_TESTABILITY = YES; GCC_OPTIMIZATION_LEVEL = 0; IPHONEOS_DEPLOYMENT_TARGET = 18.0; ONLY_ACTIVE_ARCH = YES; SDKROOT = iphoneos; SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)"; SWIFT_OPTIMIZATION_LEVEL = "-Onone"; SWIFT_VERSION = 5.0; }; };
+		E0000000000000000000000D = {isa = XCBuildConfiguration; name = Release; buildSettings = {
+			ALWAYS_SEARCH_USER_PATHS = NO; CLANG_ENABLE_MODULES = YES; COPY_PHASE_STRIP = NO; DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym"; IPHONEOS_DEPLOYMENT_TARGET = 18.0; SDKROOT = iphoneos; SWIFT_COMPILATION_MODE = wholemodule; SWIFT_VERSION = 5.0; VALIDATE_PRODUCT = YES; }; };
+		E0000000000000000000000E = {isa = XCBuildConfiguration; name = Debug; buildSettings = {
+			ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon; ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor; CODE_SIGN_STYLE = Automatic; CURRENT_PROJECT_VERSION = 1; ENABLE_PREVIEWS = YES; GENERATE_INFOPLIST_FILE = YES; INFOPLIST_KEY_CFBundleDisplayName = evo; INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES; INFOPLIST_KEY_UILaunchScreen_Generation = YES; INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait; INFOPLIST_KEY_UIUserInterfaceStyle = Light; LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks"; MARKETING_VERSION = 1.0; PRODUCT_BUNDLE_IDENTIFIER = com.showcase.evoshop; PRODUCT_NAME = "$(TARGET_NAME)"; SWIFT_EMIT_LOC_STRINGS = NO; TARGETED_DEVICE_FAMILY = 1; }; };
+		E0000000000000000000000F = {isa = XCBuildConfiguration; name = Release; buildSettings = {
+			ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon; ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor; CODE_SIGN_STYLE = Automatic; CURRENT_PROJECT_VERSION = 1; ENABLE_PREVIEWS = YES; GENERATE_INFOPLIST_FILE = YES; INFOPLIST_KEY_CFBundleDisplayName = evo; INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES; INFOPLIST_KEY_UILaunchScreen_Generation = YES; INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait; INFOPLIST_KEY_UIUserInterfaceStyle = Light; LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks"; MARKETING_VERSION = 1.0; PRODUCT_BUNDLE_IDENTIFIER = com.showcase.evoshop; PRODUCT_NAME = "$(TARGET_NAME)"; SWIFT_EMIT_LOC_STRINGS = NO; TARGETED_DEVICE_FAMILY = 1; }; };
+		E0000000000000000000002C = {isa = XCBuildConfiguration; name = Debug; buildSettings = {CODE_SIGN_STYLE = Automatic; GENERATE_INFOPLIST_FILE = YES; PRODUCT_BUNDLE_IDENTIFIER = com.showcase.evoshop.uitests; PRODUCT_NAME = "$(TARGET_NAME)"; TARGETED_DEVICE_FAMILY = 1; TEST_TARGET_NAME = EvoShop; }; };
+		E0000000000000000000002D = {isa = XCBuildConfiguration; name = Release; buildSettings = {CODE_SIGN_STYLE = Automatic; GENERATE_INFOPLIST_FILE = YES; PRODUCT_BUNDLE_IDENTIFIER = com.showcase.evoshop.uitests; PRODUCT_NAME = "$(TARGET_NAME)"; TARGETED_DEVICE_FAMILY = 1; TEST_TARGET_NAME = EvoShop; }; };
+		E0000000000000000000000A = {isa = XCConfigurationList; buildConfigurations = (E0000000000000000000000C, E0000000000000000000000D); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		E0000000000000000000000B = {isa = XCConfigurationList; buildConfigurations = (E0000000000000000000000E, E0000000000000000000000F); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		E0000000000000000000002B = {isa = XCConfigurationList; buildConfigurations = (E0000000000000000000002C, E0000000000000000000002D); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+	};
+	rootObject = E00000000000000000000009;
+}
